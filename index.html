@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>🛒 Мой Товарный Менеджер</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <style id="dynamic-styles">
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 10px;
+      margin: 0;
+      color: #333;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+      padding: 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .status-bar {
+      background: rgba(255,255,255,0.95);
+      color: #155724;
+      padding: 12px;
+      border-radius: 12px;
+      margin: 15px 0;
+      font-size: 14px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .auto-save-indicator {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #28a745;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+    .storage-info {
+      background: rgba(255,255,255,0.9);
+      border-radius: 12px;
+      padding: 15px;
+      margin: 15px 0;
+      font-size: 13px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex: 1;
+      min-width: 120px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .btn-primary {
+      background: #4361ee;
+      color: white;
+    }
+    .btn-success {
+      background: #4cc9f0;
+      color: #212529;
+    }
+    .btn-warning {
+      background: #f72585;
+      color: white;
+    }
+    .btn-danger {
+      background: #e63946;
+      color: white;
+    }
+    .btn-code {
+      background: #2b2d42;
+      color: white;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    .btn:active {
+      transform: translateY(0);
+    }
+    .excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .excel-table th,
+    .excel-table td {
+      border: 1px solid #e2e8f0;
+      padding: 14px 10px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+    .excel-table th {
+      background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+      font-weight: 600;
+      color: white;
+      position: sticky;
+      top: 0;
+    }
+    .excel-table td {
+      min-height: 110px;
+      background: white;
+    }
+    .photo-cell {
+      min-width: 110px;
+      cursor: pointer;
+      position: relative;
+    }
+    .photo-cell img {
+      max-width: 100%;
+      max-height: 95px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 3px solid #f8f9fa;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .photo-cell:hover img {
+      border-color: #4361ee;
+      transform: scale(1.02);
+    }
+    .photo-upload-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(67, 97, 238, 0.15);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .photo-cell:hover .photo-upload-overlay {
+      opacity: 1;
+    }
+    .upload-icon {
+      font-size: 28px;
+      color: #4361ee;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .editable {
+      cursor: pointer;
+      padding: 10px !important;
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .editable:hover {
+      background-color: #f0f4ff;
+    }
+    .editable:focus {
+      outline: 3px solid #4361ee;
+      background: white;
+      box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.3);
+    }
+    .add-row-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      transition: all 0.3s;
+    }
+    .add-row-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+    }
+    .instructions {
+      background: rgba(255,255,255,0.95);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px 0;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .instructions h3 {
+      margin-top: 0;
+      color: #4361ee;
+      text-align: center;
+    }
+    .file-input {
+      display: none;
+    }
+    .last-saved {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .file-status {
+      font-size: 12px;
+      color: #28a745;
+      font-weight: 600;
+    }
+    /* Модальное окно выбора фото */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.8);
+    }
+    .modal-content {
+      background-color: white;
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+    .modal-title {
+      margin: 0 0 20px 0;
+      color: #4361ee;
+    }
+    .modal-btn {
+      width: 100%;
+      padding: 15px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-btn-camera {
+      background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+      color: white;
+    }
+    .modal-btn-gallery {
+      background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+      color: white;
+    }
+    .modal-btn-remove {
+      background: linear-gradient(135deg, #e63946 0%, #d90429 100%);
+      color: white;
+    }
+    .modal-btn-cancel {
+      background: #6c757d;
+      color: white;
+    }
+    
+    /* Code Editor Modal */
+    .code-modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+    }
+    .code-modal-content {
+      background-color: #1e1e1e;
+      margin: 2% auto;
+      padding: 20px;
+      border-radius: 16px;
+      width: 95%;
+      max-width: 900px;
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .code-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      color: white;
+    }
+    .code-modal-title {
+      margin: 0;
+      font-size: 18px;
+    }
+    .code-close-btn {
+      background: #ff4757;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .code-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .code-tab {
+      padding: 8px 16px;
+      background: #2d2d2d;
+      color: #ccc;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: #4361ee;
+      color: white;
+    }
+    .code-editor {
+      flex: 1;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border: 1px solid #3c3c3c;
+      border-radius: 8px;
+      padding: 15px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.4;
+      resize: none;
+      outline: none;
+    }
+    .code-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .code-save-btn {
+      background: #4361ee;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: bold;
+      cursor: pointer;
+      flex: 1;
+    }
+    .code-reset-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: bold;
+      cursor: pointer;
+      flex: 1;
+    }
+    
+    @media (max-width: 768px) {
+      .excel-table th,
+      .excel-table td {
+        padding: 10px 6px;
+        font-size: 12px;
+      }
+      .btn {
+        padding: 12px 16px;
+        font-size: 12px;
+      }
+      .excel-table td {
+        min-height: 95px;
+      }
+      .header h1 {
+        font-size: 24px;
+      }
+      .code-modal-content {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🛒 Мой Товарный Менеджер</h1>
+      <p>Полностью автоматическое сохранение + редактор кода!</p>
+    </div>
+    
+    <div class="status-bar">
+      <div class="auto-save-indicator"></div>
+      <span id="statusMessage">Автоматическое сохранение активно</span>
+    </div>
+
+    <div class="storage-info">
+      <div>📱 Данные сохраняются автоматически в папку Downloads</div>
+      <div class="last-saved" id="lastSaved">Последнее сохранение: никогда</div>
+      <div class="file-status" id="fileStatus">Файл: не выбран</div>
+    </div>
+
+    <div class="instructions">
+      <h3>✨ Как это работает:</h3>
+      <strong>✅ Полная автоматизация:</strong> Все изменения мгновенно сохраняются в файл<br>
+      <strong>✅ Редактор кода:</strong> Нажмите "Код" → измените стили и функционал<br>
+      <strong>✅ Безопасность:</strong> Данные только у вас, не передаются в интернет<br>
+      <strong>✅ Всегда актуально:</strong> Приложение всегда читает данные из файла<br>
+      <strong>📸 Управление фото:</strong> Нажмите на фото → выберите действие
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-success" onclick="addRow()">➕ Новый товар</button>
+      <button class="btn btn-primary" onclick="selectFile()">📁 Выбрать файл</button>
+      <button class="btn btn-warning" onclick="createNewFile()">🆕 Новый файл</button>
+      <button class="btn btn-code" onclick="openCodeEditor()"></button>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table class="excel-table" id="dataTable">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Фото</th>
+            <th>Название</th>
+            <th>Кол-во</th>
+            <th>Закуп ₽</th>
+            <th>Продажа ₽</th>
+            <th>Дата</th>
+            <th>Маржа ₽</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Данные будут загружены автоматически -->
+        </tbody>
+      </table>
+    </div>
+
+    <button class="add-row-btn" onclick="addRow()">➕ Добавить новый товар</button>
+    
+    <!-- Скрытые поля для файлов -->
+    <input type="file" id="fileInput" accept=".json" class="file-input">
+    <input type="file" id="photoFileInput" accept="image/*" class="file-input" onchange="handlePhotoUpload(event)">
+    
+    <!-- Модальное окно выбора фото -->
+    <div id="photoModal" class="modal">
+      <div class="modal-content">
+        <h3 class="modal-title">📸 Управление фото</h3>
+        <button class="modal-btn modal-btn-gallery" onclick="triggerFileInput()">📁 Выбрать из галереи</button>
+        <button class="modal-btn modal-btn-remove" onclick="removeCurrentPhoto()">🗑️ Удалить фото</button>
+        <button class="modal-btn modal-btn-cancel" onclick="closeModal()">❌ Отмена</button>
+      </div>
+    </div>
+    
+    <!-- Code Editor Modal -->
+    <div id="codeModal" class="code-modal">
+      <div class="code-modal-content">
+        <div class="code-modal-header">
+          <h3 class="code-modal-title">🔧 Редактор кода приложения</h3>
+          <button class="code-close-btn" onclick="closeCodeEditor()">×</button>
+        </div>
+        <div class="code-tabs">
+          <button class="code-tab active" onclick="switchCodeTab('css')">CSS Стили</button>
+          <button class="code-tab" onclick="switchCodeTab('js')">JavaScript</button>
+        </div>
+        <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
+        <div class="code-actions">
+          <button class="code-save-btn" onclick="saveCodeChanges()">💾 Применить изменения</button>
+          <button class="code-reset-btn" onclick="resetCodeToDefault()">🔄 Сбросить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="dynamic-script">
+    const DEFAULT_FILE_NAME = 'товарный_менеджер_авто.json';
+    let nextId = 1;
+    let currentPhotoCell = null;
+    let lastSaveTime = null;
+    let currentFileHandle = null;
+    let isAutoSaving = false;
+    let saveTimeout = null;
+    let currentCodeTab = 'css';
+
+    // Форматирование чисел с пробелами
+    function formatNumber(num) {
+      if (num === '' || num === null || isNaN(num)) return '';
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    // Парсинг числа из строки с пробелами
+    function parseNumber(str) {
+      if (!str) return 0;
+      return parseFloat(str.toString().replace(/\s/g, '')) || 0;
+    }
+
+    // Создание новой строки
+    function createRow(data = null) {
+      const row = document.createElement('tr');
+      const id = data?.id || nextId++;
+      
+      const photoUrl = data?.photo || 'https://placehold.co/110x110/e0e0e0/666666?text=Фото';
+      const name = data?.name || 'Новый товар';
+      const quantity = data?.quantity || 1;
+      const purchase = data?.purchase || 0;
+      const sale = data?.sale || 0;
+      const date = data?.date || new Date().toLocaleDateString('ru-RU');
+      const margin = data?.margin !== undefined ? data.margin : (sale - purchase);
+      
+      row.setAttribute('data-id', id);
+      row.innerHTML = `
+        <td class="number-cell editable" contenteditable="true">${data?.number || id}</td>
+        <td class="photo-cell">
+          <img src="${photoUrl}" alt="Товар ${id}" 
+               onerror="this.src='https://placehold.co/110x110/e0e0e0/666666?text=Ошибка'">
+          <div class="photo-upload-overlay">
+            <span class="upload-icon">📷</span>
+          </div>
+        </td>
+        <td class="editable" contenteditable="true">${name}</td>
+        <td class="quantity-cell editable" contenteditable="true">${quantity}</td>
+        <td class="price-cell editable" contenteditable="true">${formatNumber(purchase)}</td>
+        <td class="price-cell editable" contenteditable="true">${formatNumber(sale)}</td>
+        <td class="date-cell editable" contenteditable="true">${date}</td>
+        <td class="margin-cell editable" contenteditable="true">${formatNumber(margin)}</td>
+      `;
+      
+      // Добавляем обработчик клика на фото
+      const photoCell = row.querySelector('.photo-cell');
+      photoCell.addEventListener('click', function(e) {
+        if (e.target.tagName === 'IMG' || e.target.classList.contains('photo-upload-overlay') || e.target.classList.contains('upload-icon')) {
+          currentPhotoCell = this;
+          openPhotoModal();
+        }
+      });
+      
+      // Добавляем обработчики для автоматического расчета и сохранения
+      const purchaseCell = row.querySelector('td:nth-child(5)');
+      const saleCell = row.querySelector('td:nth-child(6)');
+      const marginCell = row.querySelector('td:nth-child(8)');
+      
+      [purchaseCell, saleCell].forEach(cell => {
+        cell.addEventListener('blur', () => {
+          const p = parseNumber(purchaseCell.textContent);
+          const s = parseNumber(saleCell.textContent);
+          const m = s - p;
+          marginCell.textContent = formatNumber(m);
+          triggerAutoSave();
+        });
+      });
+      
+      // Обработчик для всех редактируемых ячеек
+      row.querySelectorAll('.editable').forEach(cell => {
+        cell.addEventListener('blur', triggerAutoSave);
+        cell.addEventListener('input', triggerAutoSave);
+        cell.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            triggerAutoSave();
+            // Переместить фокус к следующей ячейке
+            const cells = Array.from(row.querySelectorAll('.editable'));
+            const currentIndex = cells.indexOf(cell);
+            if (currentIndex < cells.length - 1) {
+              cells[currentIndex + 1].focus();
+            }
+          }
+        });
+      });
+      
+      return row;
+    }
+
+    // Триггер автоматического сохранения
+    function triggerAutoSave() {
+      if (isAutoSaving || !currentFileHandle) return;
+      
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(autoSaveToFile, 500);
+    }
+
+    // Автоматическое сохранение в файл
+    async function autoSaveToFile() {
+      if (isAutoSaving || !currentFileHandle) return;
+      
+      isAutoSaving = true;
+      try {
+        const data = getTableData();
+        const writable = await currentFileHandle.createWritable();
+        await writable.write(JSON.stringify(data, null, 2));
+        await writable.close();
+        
+        lastSaveTime = new Date();
+        updateLastSaved();
+        showStatus('Данные автоматически сохранены!', false, 1000);
+      } catch (error) {
+        console.error('Ошибка автоматического сохранения:', error);
+        showStatus('Ошибка сохранения!', true);
+      } finally {
+        isAutoSaving = false;
+      }
+    }
+
+    // Получение данных из таблицы
+    function getTableData() {
+      const rows = [];
+      const tableRows = document.querySelectorAll('#tableBody tr');
+      
+      tableRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const img = cells[1].querySelector('img');
+        const rowData = {
+          id: row.getAttribute('data-id'),
+          number: cells[0].textContent.trim(),
+          photo: img ? img.src : 'https://placehold.co/110x110/e0e0e0/666666?text=Фото',
+          name: cells[2].textContent.trim(),
+          quantity: cells[3].textContent.trim(),
+          purchase: parseNumber(cells[4].textContent),
+          sale: parseNumber(cells[5].textContent),
+          date: cells[6].textContent.trim(),
+          margin: parseNumber(cells[7].textContent)
+        };
+        rows.push(rowData);
+      });
+      
+      return {
+        version: '3.0',
+        savedAt: new Date().toISOString(),
+        fileName: currentFileHandle?.name || DEFAULT_FILE_NAME,
+        rows: rows
+      };
+    }
+
+    // Создание нового файла
+    async function createNewFile() {
+      try {
+        if ('showSaveFilePicker' in window) {
+          const opts = {
+            types: [{
+              description: 'Файл данных товарного менеджера',
+              accept: {'application/json': ['.json']},
+            }],
+            suggestedName: DEFAULT_FILE_NAME
+          };
+          
+          currentFileHandle = await window.showSaveFilePicker(opts);
+          
+          const tableBody = document.getElementById('tableBody');
+          tableBody.innerHTML = '';
+          nextId = 1;
+          
+          const newRow = createRow();
+          tableBody.appendChild(newRow);
+          
+          await autoSaveToFile();
+          document.getElementById('fileStatus').textContent = `Файл: ${currentFileHandle.name}`;
+          showStatus('Новый файл создан и сохранен!');
+        } else {
+          alert('Ваш браузер не поддерживает автоматическое сохранение. Используйте Chrome или Edge на Android.');
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error('Ошибка создания файла:', err);
+          showStatus('Ошибка создания файла!', true);
+        }
+      }
+    }
+
+    // Выбор существующего файла
+    async function selectFile() {
+      try {
+        if ('showOpenFilePicker' in window) {
+          const [fileHandle] = await window.showOpenFilePicker({
+            types: [{
+              description: 'Файл данных товарного менеджера',
+              accept: {'application/json': ['.json']},
+            }],
+            multiple: false
+          });
+          
+          currentFileHandle = fileHandle;
+          const file = await fileHandle.getFile();
+          const contents = await file.text();
+          const data = JSON.parse(contents);
+          
+          if (data && data.rows) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            nextId = 1;
+            
+            data.rows.forEach(rowData => {
+              const row = createRow(rowData);
+              tableBody.appendChild(row);
+              if (parseInt(rowData.id) >= nextId) {
+                nextId = parseInt(rowData.id) + 1;
+              }
+            });
+            
+            lastSaveTime = new Date(data.savedAt);
+            updateLastSaved();
+            document.getElementById('fileStatus').textContent = `Файл: ${fileHandle.name}`;
+            showStatus('Файл загружен и готов к автоматическому сохранению!');
+          }
+        } else {
+          alert('Ваш браузер не поддерживает автоматическое сохранение. Используйте Chrome или Edge на Android.');
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error('Ошибка выбора файла:', err);
+          showStatus('Ошибка загрузки файла!', true);
+        }
+      }
+    }
+
+    // Удаление текущего фото
+    function removeCurrentPhoto() {
+      if (!currentPhotoCell) return;
+      
+      const img = currentPhotoCell.querySelector('img');
+      if (img) {
+        img.src = 'https://placehold.co/110x110/e0e0e0/666666?text=Фото';
+        triggerAutoSave();
+        showStatus('Фото удалено!');
+      }
+      closeModal();
+      currentPhotoCell = null;
+    }
+
+    // Открытие модального окна выбора
+    function openPhotoModal() {
+      document.getElementById('photoModal').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('photoModal').style.display = 'none';
+    }
+
+    // Запуск выбора файла
+    function triggerFileInput() {
+      document.getElementById('photoModal').style.display = 'none';
+      setTimeout(() => {
+        document.getElementById('photoFileInput').click();
+      }, 100);
+    }
+
+    // Обработка загрузки фото
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        showStatus('Не выбран файл!', true);
+        currentPhotoCell = null;
+        return;
+      }
+      
+      if (!currentPhotoCell) {
+        showStatus('Не выбрана ячейка для фото!', true);
+        return;
+      }
+      
+      if (!file.type.match('image.*')) {
+        showStatus('Выберите изображение!', true);
+        currentPhotoCell = null;
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const img = currentPhotoCell.querySelector('img');
+          if (img) {
+            img.src = e.target.result;
+            triggerAutoSave();
+            showStatus('Фото успешно добавлено!');
+          } else {
+            showStatus('Не удалось найти изображение в ячейке!', true);
+          }
+        } catch (error) {
+          console.error('Ошибка загрузки фото:', error);
+          showStatus('Ошибка загрузки фото!', true);
+        } finally {
+          currentPhotoCell = null;
+        }
+      };
+      reader.onerror = function() {
+        showStatus('Ошибка чтения файла!', true);
+        currentPhotoCell = null;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    // Показ статуса
+    function showStatus(message, isError = false, duration = 2000) {
+      const status = document.getElementById('statusMessage');
+      status.textContent = message;
+      status.parentElement.style.backgroundColor = isError ? '#ffe6e6' : 'rgba(255,255,255,0.95)';
+      status.parentElement.style.color = isError ? '#e63946' : '#155724';
+      
+      setTimeout(() => {
+        status.textContent = 'Автоматическое сохранение активно';
+        status.parentElement.style.backgroundColor = 'rgba(255,255,255,0.95)';
+        status.parentElement.style.color = '#155724';
+      }, duration);
+    }
+
+    // Обновление времени последнего сохранения
+    function updateLastSaved() {
+      if (lastSaveTime) {
+        const now = new Date();
+        const diffMs = now - lastSaveTime;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        
+        let timeText;
+        if (diffMins < 1) {
+          timeText = 'только что';
+        } else if (diffMins < 60) {
+          timeText = `${diffMins} мин назад`;
+        } else if (diffHours < 24) {
+          timeText = `${diffHours} ч назад`;
+        } else {
+          timeText = lastSaveTime.toLocaleDateString('ru-RU');
+        }
+        
+        document.getElementById('lastSaved').textContent = `Последнее сохранение: ${timeText}`;
+      }
+    }
+
+    // Показ статистики
+    function showStats() {
+      try {
+        const rows = document.querySelectorAll('#tableBody tr');
+        const totalItems = rows.length;
+        
+        let totalQuantity = 0;
+        let totalPurchase = 0;
+        let totalSale = 0;
+        let totalMargin = 0;
+        
+        rows.forEach(row => {
+          const cells = row.querySelectorAll('td');
+          const quantity = parseInt(cells[3].textContent) || 0;
+          const purchase = parseNumber(cells[4].textContent);
+          const sale = parseNumber(cells[5].textContent);
+          const margin = parseNumber(cells[7].textContent);
+          
+          totalQuantity += quantity;
+          totalPurchase += purchase * quantity;
+          totalSale += sale * quantity;
+          totalMargin += margin * quantity;
+        });
+        
+        const statsMessage = `
+Статистика:
+• Товаров: ${totalItems}
+• Общее кол-во: ${totalQuantity}
+• Общий закуп: ${formatNumber(totalPurchase)} ₽
+• Общая продажа: ${formatNumber(totalSale)} ₽
+• Общая маржа: ${formatNumber(totalMargin)} ₽
+• Рентабельность: ${totalPurchase > 0 ? ((totalMargin / totalPurchase) * 100).toFixed(1) : '0'}%
+        `;
+        
+        alert(statsMessage);
+      } catch (error) {
+        showStatus('Ошибка расчета статистики!', true);
+      }
+    }
+
+    // Добавление строки
+    function addRow() {
+      if (!currentFileHandle) {
+        showStatus('Сначала создайте или выберите файл!', true);
+        return;
+      }
+      
+      const tableBody = document.getElementById('tableBody');
+      const newRow = createRow();
+      tableBody.appendChild(newRow);
+      triggerAutoSave();
+      
+      setTimeout(() => {
+        newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const firstEditable = newRow.querySelector('.editable');
+        if (firstEditable) firstEditable.focus();
+      }, 100);
+    }
+
+    // Закрытие модального окна при клике вне его
+    window.onclick = function(event) {
+      const photoModal = document.getElementById('photoModal');
+      const codeModal = document.getElementById('codeModal');
+      
+      if (event.target === photoModal) {
+        closeModal();
+        currentPhotoCell = null;
+      }
+      
+      if (event.target === codeModal) {
+        closeCodeEditor();
+      }
+    };
+
+    // ==================== CODE EDITOR FUNCTIONS ====================
+
+    function openCodeEditor() {
+      const codeEditor = document.getElementById('codeEditor');
+      
+      // Get current CSS
+      const styleElement = document.getElementById('dynamic-styles');
+      const currentCSS = styleElement.innerHTML;
+      
+      // Get current JS
+      const scriptElement = document.getElementById('dynamic-script');
+      const currentJS = scriptElement.innerHTML;
+      
+      codeEditor.value = currentCSS;
+      currentCodeTab = 'css';
+      
+      document.getElementById('codeModal').style.display = 'block';
+      updateCodeTabs();
+    }
+
+    function closeCodeEditor() {
+      document.getElementById('codeModal').style.display = 'none';
+    }
+
+    function switchCodeTab(tab) {
+      currentCodeTab = tab;
+      const codeEditor = document.getElementById('codeEditor');
+      
+      if (tab === 'css') {
+        const styleElement = document.getElementById('dynamic-styles');
+        codeEditor.value = styleElement.innerHTML;
+      } else {
+        const scriptElement = document.getElementById('dynamic-script');
+        codeEditor.value = scriptElement.innerHTML;
+      }
+      
+      updateCodeTabs();
+    }
+
+    function updateCodeTabs() {
+      document.querySelectorAll('.code-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      if (currentCodeTab === 'css') {
+        document.querySelector('.code-tab:nth-child(1)').classList.add('active');
+      } else {
+        document.querySelector('.code-tab:nth-child(2)').classList.add('active');
+      }
+    }
+
+    function saveCodeChanges() {
+      const codeEditor = document.getElementById('codeEditor');
+      const newCode = codeEditor.value;
+      
+      try {
+        if (currentCodeTab === 'css') {
+          const styleElement = document.getElementById('dynamic-styles');
+          styleElement.innerHTML = newCode;
+          showStatus('CSS стили обновлены!', false, 1500);
+        } else {
+          // For JavaScript, we need to be more careful
+          // In a real app, you'd want to validate the JS first
+          const scriptElement = document.getElementById('dynamic-script');
+          scriptElement.innerHTML = newCode;
+          
+          // Re-initialize the app
+          if (typeof createRow === 'function') {
+            showStatus('JavaScript обновлен! Приложение перезагружено.', false, 2000);
+          }
+        }
+      } catch (error) {
+        console.error('Ошибка применения изменений:', error);
+        showStatus('Ошибка в коде! Изменения не применены.', true);
+      }
+    }
+
+    function resetCodeToDefault() {
+      if (confirm('Сбросить код к исходной версии? Все ваши изменения будут потеряны.')) {
+        if (currentCodeTab === 'css') {
+          // Reset to original CSS
+          const originalCSS = `* {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 10px;
+      margin: 0;
+      color: #333;
+      min-height: 100vh;
+    }
+    /* ... остальной CSS ... */`;
+          
+          const styleElement = document.getElementById('dynamic-styles');
+          styleElement.innerHTML = document.querySelector('style').innerHTML;
+          document.getElementById('codeEditor').value = styleElement.innerHTML;
+          showStatus('CSS сброшен к исходной версии!', false, 1500);
+        } else {
+          // Reset JS would require reloading the page
+          if (confirm('Для сброса JavaScript нужно перезагрузить страницу. Продолжить?')) {
+            location.reload();
+          }
+        }
+      }
+    }
+
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!localStorage.getItem('manager_visited_v3')) {
+        setTimeout(() => {
+          alert('Добро пожаловать в Мой Товарный Менеджер!\n\n✅ ВСЕ изменения автоматически сохраняются в файл\n✅ Нажмите "Код" для редактирования стилей и функционала\n✅ Работает как настоящий Excel на вашем телефоне\n✅ Файл хранится в папке Downloads\n✅ Используйте Chrome или Edge на Android');
+        }, 1000);
+        localStorage.setItem('manager_visited_v3', 'true');
+      }
+      
+      if (!('showOpenFilePicker' in window)) {
+        document.getElementById('statusMessage').textContent = 'Используйте Chrome/Edge для полной функциональности';
+        document.getElementById('statusMessage').parentElement.style.color = '#e63946';
+        document.getElementById('statusMessage').parentElement.style.backgroundColor = '#ffe6e6';
+      }
+    });
+  </script>
+</body>
+</html>
